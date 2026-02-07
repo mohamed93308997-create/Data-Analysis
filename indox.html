@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مخطط التكاليف والأرباح الذكي الشامل</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #0ea5e9;
+            --bg: #f8fafc;
+            --bg-light: #f1f5f9;
+            --border: #e2e8f0;
+            --text: #1e293b;
+            --text-light: #64748b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to bottom right, var(--bg), #e0f2fe));
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--info));
+            color: white;
+            padding: 30px 0;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(37, 99, 235, 0.3);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+
+        /* Tabs Navigation */
+        .tabs-nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            padding: 12px 20px;
+            border: 2px solid var(--border);
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: var(--text-light);
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .tab-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--bg-light);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 12px;
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .card:hover {
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            font-size: 22px;
+            margin-bottom: 20px;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h3 {
+            font-size: 16px;
+            margin-bottom: 15px;
+            color: var(--text);
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row, .form-row-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Main Content */
+        main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Plans List */
+        .plans-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .plan-card {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .plan-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+            border-color: var(--primary);
+        }
+
+        .plan-card h4 {
+            font-size: 16px;
+            margin-bottom: 10px;
+            color: var(--text);
+        }
+
+        .plan-card p {
+            font-size: 13px;
+            color: var(--text-light);
+            margin-bottom: 12px;
+        }
+
+        .plan-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border);
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-value.danger {
+            color: var(--danger);
+        }
+
+        .stat-value.success {
+            color: var(--success);
+        }
+
+        .plan-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .plan-actions button {
+            flex: 1;
+            padding: 8px;
+            font-size: 12px;
+        }
+
+        /* Chart */
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin-bottom: 20px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-light);
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+
+        /* Message */
+        .message {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            animation: slideIn 0.3s ease;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            max-width: 400px;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .message.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .message.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Footer */
+        footer {
+            background: white;
+            border-top: 2px solid var(--border);
+            padding: 30px 0;
+            margin-top: 60px;
+            text-align: center;
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+            text-align: right;
+        }
+
+        .footer-section h4 {
+            color: var(--text);
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .footer-section p {
+            margin-bottom: 8px;
+        }
+
+        .footer-section a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .footer-section a:hover {
+            text-decoration: underline;
+        }
+
+        /* Badge */
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+
+        .badge-primary {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary);
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        /* Tabs within content */
+        .inner-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .inner-tab-btn {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-light);
+            transition: all 0.3s ease;
+        }
+
+        .inner-tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .inner-tab-content {
+            display: none;
+        }
+
+        .inner-tab-content.active {
+            display: block;
+        }
+
+        /* Results Grid */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .result-box {
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .result-label {
+            font-size: 12px;
+            margin-bottom: 5px;
+            opacity: 0.8;
+        }
+
+        .result-value {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .logo {
+                font-size: 20px;
+            }
+
+            main {
+                grid-template-columns: 1fr;
+            }
+
+            .plans-list {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs-nav {
+                flex-direction: column;
+            }
+
+            .tab-btn {
+                width: 100%;
+            }
+
+            .message {
+                max-width: calc(100% - 40px);
+                right: 20px;
+                left: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">💰</div>
+                    <span>مخطط التكاليف والأرباح الذكي</span>
+                </div>
+                <p style="color: rgba(255,255,255,0.9); font-size: 14px;">تخطيط شامل للتعليم والتسوق والمحلات</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Tabs Navigation -->
+    <div class="container">
+        <div class="tabs-nav">
+            <button class="tab-btn active" onclick="switchTab('education')">🎓 التعليم والدراسة</button>
+            <button class="tab-btn" onclick="switchTab('supermarket')">🛒 السوبر ماركت</button>
+            <button class="tab-btn" onclick="switchTab('stores')">🏪 المحلات</button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Education Tab -->
+        <div id="education" class="tab-content active">
+            <div class="card">
+                <h2>🎓 التعليم والدراسة</h2>
+                
+                <div class="inner-tabs">
+                    <button class="inner-tab-btn active" onclick="switchInnerTab('education', 'university')">🎓 الجامعة</button>
+                    <button class="inner-tab-btn" onclick="switchInnerTab('education', 'students')">📚 الطلاب</button>
+                </div>
+
+                <!-- University Tab -->
+                <div id="education-university" class="inner-tab-content active">
+                    <form id="universityForm" onsubmit="handleCreatePlan(event, 'university')">
+                        <div class="form-group">
+                            <label>اسم الخطة *</label>
+                            <input type="text" class="university-input" data-field="planName" placeholder="مثال: خطة تعليم أحمد الجامعية" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>نوع التعليم *</label>
+                                <select class="university-input" data-field="educationType" required>
+                                    <option value="public">جامعة حكومية</option>
+                                    <option value="private">جامعة خاصة</option>
+                                    <option value="international">جامعة دولية</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>سنوات الدراسة *</label>
+                                <input type="number" class="university-input" data-field="yearsOfStudy" value="4" min="1" max="10" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>السنوات حتى الجامعة *</label>
+                                <input type="number" class="university-input" data-field="yearsUntilCollege" value="10" min="0" max="30" required>
+                            </div>
+                            <div class="form-group">
+                                <label>الرسوم السنوية (ج.م) *</label>
+                                <input type="number" class="university-input" data-field="annualTuition" value="50000" min="0" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>نفقات المعيشة السنوية (ج.م) *</label>
+                                <input type="number" class="university-input" data-field="annualLivingExpenses" value="40000" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label>الادخار الشهري (ج.م) *</label>
+                                <input type="number" class="university-input" data-field="monthlyContribution" value="2000" min="0" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>معدل العائد السنوي (%) *</label>
+                                <input type="number" class="university-input" data-field="investmentReturnRate" value="6" min="0" max="100" step="0.1" required>
+                            </div>
+                            <div class="form-group">
+                                <label>معدل التضخم السنوي (%) *</label>
+                                <input type="number" class="university-input" data-field="inflationRate" value="4" min="0" max="100" step="0.1" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary" style="width: 100%; padding: 12px;">📊 حساب الخطة</button>
+                    </form>
+                </div>
+
+                <!-- Students Tab -->
+                <div id="education-students" class="inner-tab-content">
+                    <form id="studentsForm" onsubmit="handleCreatePlan(event, 'students')">
+                        <div class="form-group">
+                            <label>اسم الطالب *</label>
+                            <input type="text" class="students-input" data-field="studentName" placeholder="مثال: أحمد محمد" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>المرحلة الدراسية *</label>
+                                <select class="students-input" data-field="stage" required>
+                                    <option value="primary">ابتدائي</option>
+                                    <option value="preparatory">إعدادي</option>
+                                    <option value="secondary">ثانوي</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>الصف الدراسي *</label>
+                                <input type="number" class="students-input" data-field="grade" value="1" min="1" max="6" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>رسوم المدرسة السنوية (ج.م) *</label>
+                                <input type="number" class="students-input" data-field="schoolFees" value="5000" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label>الكتب والأدوات (ج.م) *</label>
+                                <input type="number" class="students-input" data-field="books" value="2000" min="0" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>الدروس الخصوصية (ج.م) *</label>
+                                <input type="number" class="students-input" data-field="tuition" value="3000" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label>النقل والمصاريف (ج.م) *</label>
+                                <input type="number" class="students-input" data-field="transport" value="1500" min="0" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>الأنشطة والرحلات (ج.م) *</label>
+                            <input type="number" class="students-input" data-field="activities" value="1000" min="0" required>
+                        </div>
+
+                        <button type="submit" class="btn-primary" style="width: 100%; padding: 12px;">📊 حساب المصاريف</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📈 النتائج</h2>
+                <div id="educationResults">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📝</div>
+                        <h3>لم يتم حساب أي خطة بعد</h3>
+                        <p>أدخل البيانات واضغط "حساب الخطة"</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Supermarket Tab -->
+        <div id="supermarket" class="tab-content">
+            <div class="card">
+                <h2>🛒 السوبر ماركت - المبيعات والأرباح</h2>
+                
+                <div class="inner-tabs">
+                    <button class="inner-tab-btn active" onclick="switchInnerTab('supermarket', 'expenses')">📊 المصاريف</button>
+                    <button class="inner-tab-btn" onclick="switchInnerTab('supermarket', 'sales')">📈 المبيعات والأرباح</button>
+                </div>
+
+                <!-- Expenses Tab -->
+                <div id="supermarket-expenses" class="inner-tab-content active">
+                    <form id="supermarketForm" onsubmit="handleCreatePlan(event, 'supermarket')">
+                        <div class="form-group">
+                            <label>اسم السوبر ماركت *</label>
+                            <input type="text" class="supermarket-input" data-field="storeName" placeholder="مثال: سوبر ماركت الأسرة" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>الإيجار الشهري (ج.م) *</label>
+                                <input type="number" class="supermarket-input" data-field="rent" value="10000" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label>الكهرباء والمياه (ج.م) *</label>
+                                <input type="number" class="supermarket-input" data-field="utilities" value="2000" min="0" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row-3">
+                            <div class="form-group">
+                                <label>عدد الموظفين *</label>
+                                <input type="number" class="supermarket-input" data-field="staffCount" value="5" min="1" required>
+                            </div>
+                            <div class="form-group">
+                                <label>راتب الموظف الواحد (ج.م) *</label>
+                                <input type="number" class="supermarket-input" data-field="staffSalary" value="1000" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label>إجمالي رواتب الموظفين (ج.م)</label>
+                                <input type="number" class="supermarket-input" data-field="staff" value="5000" min="0" disabled style="background: var(--bg-light);">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>المخزون والبضاعة (ج.م) *</label>
+                                <input type="number" class="supermarket-input" data-field="inventory" value="20000" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label>التسويق والإعلان (ج.م) *</label>
+                                <input type="number" class="supermarket-input" data-field="marketing" value="2000" min="0" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>مصاريف أخرى (ج.م) *</label>
+                            <input type="number" class="supermarket-input" data-field="otherExpenses" value="1000" min="0" required>
+                        </div>
+
+                        <button type="button" class="btn-primary" style="width: 100%; padding: 12px;" onclick="switchInnerTab('supermarket', 'sales')">➡️ الانتقال لحساب المبيعات</button>
+                    </form>
+                </div>
+
+                <!-- Sales Tab -->
+                <div id="supermarket-sales" class="inner-tab-content">
+                    <form id="supermarketSalesForm" onsubmit="handleCalculateProfits(event, 'supermarket')">
+                        <div class="form-group">
+                            <label>المبيعات الشهرية (ج.م) *</label>
+                            <input type="number" class="supermarket-sales-input" data-field="monthlySales" value="100000" min="0" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>تكلفة البضاعة المباعة (%) *</label>
+                                <input type="number" class="supermarket-sales-input" data-field="costOfGoodsSold" value="60" min="0" max="100" required>
+                            </div>
+                            <div class="form-group">
+                                <label>الخسائر والتالف (%) *</label>
+                                <input type="number" class="supermarket-sales-input" data-field="losses" value="2" min="0" max="100" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary" style="width: 100%; padding: 12px;">📊 حساب الأرباح</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📈 النتائج</h2>
+                <div id="supermarketResults">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📝</div>
+                        <h3>لم يتم حساب أي خطة بعد</h3>
+                        <p>أدخل البيانات واضغط "حساب الأرباح"</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stores Tab -->
+        <div id="stores" class="tab-content">
+            <div class="card">
+                <h2>🏪 المحلات - المبيعات والأرباح</h2>
+                
+                <div class="inner-tabs">
+                    <button class="inner-tab-btn active" onclick="switchInnerTab('stores', 'expenses')">📊 المصاريف</button>
+                    <button class="inner-tab-btn" onclick="switchInnerTab('stores', 'sales')">📈 المبيعات والأرباح</button>
+                </div>
+
+                <!-- Expenses Tab -->
+                <div id="stores-expenses" class="inner-tab-content active">
+                    <form id="storesForm" onsubmit="handleCreatePlan(event, 'stores')">
+                        <div class="form-group">
+                            <label>اسم المحل *</label>
+                            <input type="text" class="stores-input" data-field="storeName" placeholder="مثال: محل الملابس" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>نوع المحل *</label>
+                                <select class="stores-input" data-field="storeType" required>
+                                    <option value="clothing">ملابس</option>
+                                    <option value="electronics">إلكترونيات</option>
+                                    <option value="furniture">أثاث</option>
+                                    <option value="pharmacy">صيدلية</option>
+                                    <option value="other">أخرى</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>الإيجار الشهري (ج.م) *</label>
+                                <input type="number" class="stores-input" data-field="rent" value="5000" min="0" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>الكهرباء والمياه (ج.م) *</label>
+                                <input type="number" class="stores-input" data-field="utilities" value="1000" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label>عدد الموظفين *</label>
+                                <input type="number" class="stores-input" data-field="staffCount" value="2" min="1" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row-3">
+                            <div class="form-group">
+                                <label>راتب الموظف الواحد (ج.م) *</label>
+                                <input type="number" class="stores-input" data-field="staffSalary" value="1500" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label>إجمالي رواتب الموظفين (ج.م)</label>
+                                <input type="number" class="stores-input" data-field="staff" value="3000" min="0" disabled style="background: var(--bg-light);">
+                            </div>
+                            <div class="form-group">
+                                <label>المخزون والبضاعة (ج.م) *</label>
+                                <input type="number" class="stores-input" data-field="inventory" value="10000" min="0" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>التسويق والإعلان (ج.م) *</label>
+                                <input type="number" class="stores-input" data-field="marketing" value="2000" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label>مصاريف أخرى (ج.م) *</label>
+                                <input type="number" class="stores-input" data-field="otherExpenses" value="1000" min="0" required>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn-primary" style="width: 100%; padding: 12px;" onclick="switchInnerTab('stores', 'sales')">➡️ الانتقال لحساب المبيعات</button>
+                    </form>
+                </div>
+
+                <!-- Sales Tab -->
+                <div id="stores-sales" class="inner-tab-content">
+                    <form id="storesSalesForm" onsubmit="handleCalculateProfits(event, 'stores')">
+                        <div class="form-group">
+                            <label>المبيعات الشهرية (ج.م) *</label>
+                            <input type="number" class="stores-sales-input" data-field="monthlySales" value="50000" min="0" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>تكلفة البضاعة المباعة (%) *</label>
+                                <input type="number" class="stores-sales-input" data-field="costOfGoodsSold" value="50" min="0" max="100" required>
+                            </div>
+                            <div class="form-group">
+                                <label>الخسائر والتالف (%) *</label>
+                                <input type="number" class="stores-sales-input" data-field="losses" value="1" min="0" max="100" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary" style="width: 100%; padding: 12px;">📊 حساب الأرباح</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📈 النتائج</h2>
+                <div id="storesResults">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📝</div>
+                        <h3>لم يتم حساب أي خطة بعد</h3>
+                        <p>أدخل البيانات واضغط "حساب الأرباح"</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Plans List Section -->
+    <section class="container">
+        <div class="card">
+            <h2>💾 الخطط المحفوظة</h2>
+            <div id="plansList" class="plans-list">
+                <div class="empty-state">
+                    <div class="empty-state-icon">📁</div>
+                    <h3>لا توجد خطط محفوظة</h3>
+                    <p>أنشئ خطة جديدة لتبدأ</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>عن التطبيق</h4>
+                    <p>تطبيق ذكي لتخطيط التكاليف والأرباح بكفاءة</p>
+                </div>
+                <div class="footer-section">
+                    <h4>التواصل</h4>
+                    <p>📧 البريد الإلكتروني: support@costplanner.com</p>
+                    <p>📱 الهاتف: 01070028368</p>
+                </div>
+                <div class="footer-section">
+                    <h4>الأقسام</h4>
+                    <p>🎓 التعليم والدراسة</p>
+                    <p>🛒 السوبر ماركت</p>
+                    <p>🏪 المحلات والمتاجر</p>
+                </div>
+            </div>
+            <p>&copy; 2026 مخطط التكاليف والأرباح الذكي. جميع الحقوق محفوظة.</p>
+        </div>
+    </footer>
+
+    <script>
+        // ============================================================================
+        // STATE
+        // ============================================================================
+
+        let allPlans = [];
+        let currentExpenses = {};
+
+        // ============================================================================
+        // CALCULATIONS
+        // ============================================================================
+
+        function calculateUniversityPlan(inputs) {
+            const {
+                monthlyContribution,
+                investmentReturnRate,
+                inflationRate,
+                annualTuition,
+                annualLivingExpenses,
+                yearsUntilCollege,
+                yearsOfStudy,
+            } = inputs;
+
+            const monthlyReturnRate = investmentReturnRate / 100 / 12;
+            const annualCost = annualTuition + annualLivingExpenses;
+
+            let cumulativeSavings = 0;
+            let cumulativeCost = 0;
+            let currentAnnualCost = annualCost;
+
+            const totalYears = yearsUntilCollege + yearsOfStudy;
+            const totalMonths = totalYears * 12;
+
+            for (let month = 1; month <= totalMonths; month++) {
+                const year = Math.ceil(month / 12);
+                const monthInYear = ((month - 1) % 12) + 1;
+
+                const investmentGain = Math.round(cumulativeSavings * monthlyReturnRate);
+                cumulativeSavings += monthlyContribution + investmentGain;
+
+                let monthlyCost = 0;
+                if (month > yearsUntilCollege * 12 && month <= totalMonths) {
+                    monthlyCost = Math.round(currentAnnualCost / 12);
+                    cumulativeCost += monthlyCost;
+                }
+
+                if (monthInYear === 1 && month > yearsUntilCollege * 12) {
+                    currentAnnualCost = Math.round(currentAnnualCost * (1 + inflationRate / 100));
+                }
+            }
+
+            return {
+                totalCost: Math.round(cumulativeCost),
+                totalSavings: Math.round(cumulativeSavings),
+            };
+        }
+
+        function calculateStudentPlan(inputs) {
+            const { schoolFees, books, tuition, transport, activities } = inputs;
+            return {
+                schoolFees: schoolFees,
+                books: books,
+                tuition: tuition,
+                transport: transport,
+                activities: activities,
+                total: schoolFees + books + tuition + transport + activities,
+            };
+        }
+
+        function calculateProfits(expenses, sales, costOfGoodsSold, losses) {
+            const costOfGoods = (sales * costOfGoodsSold) / 100;
+            const lossesAmount = (sales * losses) / 100;
+            const totalExpenses = Object.values(expenses).reduce((a, b) => {
+                if (typeof b === 'number') return a + b;
+                return a;
+            }, 0);
+            
+            const grossProfit = sales - costOfGoods - lossesAmount;
+            const netProfit = grossProfit - totalExpenses;
+            const profitMargin = (netProfit / sales) * 100;
+            const profitRatio = (netProfit / totalExpenses) * 100;
+            const breakEven = Math.round(totalExpenses / (1 - (costOfGoodsSold + losses) / 100));
+
+            return {
+                sales: Math.round(sales),
+                costOfGoods: Math.round(costOfGoods),
+                losses: Math.round(lossesAmount),
+                grossProfit: Math.round(grossProfit),
+                totalExpenses: Math.round(totalExpenses),
+                netProfit: Math.round(netProfit),
+                profitMargin: profitMargin.toFixed(2),
+                profitRatio: profitRatio.toFixed(2),
+                breakEven: breakEven,
+            };
+        }
+
+        // ============================================================================
+        // FORM HANDLING
+        // ============================================================================
+
+        function handleCreatePlan(event, type) {
+            event.preventDefault();
+
+            const inputs = {};
+            const selector = `.${type}-input`;
+            document.querySelectorAll(selector).forEach(input => {
+                const field = input.dataset.field;
+                const value = isNaN(input.value) ? input.value : parseFloat(input.value);
+                inputs[field] = value;
+            });
+
+            // Calculate staff total for business forms
+            if ((type === 'supermarket' || type === 'stores') && inputs.staffCount && inputs.staffSalary) {
+                inputs.staff = inputs.staffCount * inputs.staffSalary;
+                document.querySelector(`.${type}-input[data-field="staff"]`).value = inputs.staff;
+            }
+
+            currentExpenses = inputs;
+
+            let results = {};
+            if (type === 'university') {
+                results = calculateUniversityPlan(inputs);
+                displayUniversityResults(results);
+            } else if (type === 'students') {
+                results = calculateStudentPlan(inputs);
+                displayStudentResults(results);
+            }
+
+            showMessage('تم حفظ البيانات. انتقل للخطوة التالية', 'success');
+        }
+
+        function handleCalculateProfits(event, type) {
+            event.preventDefault();
+
+            const sales = parseFloat(document.querySelector(`.${type}-sales-input[data-field="monthlySales"]`).value);
+            const costOfGoodsSold = parseFloat(document.querySelector(`.${type}-sales-input[data-field="costOfGoodsSold"]`).value);
+            const losses = parseFloat(document.querySelector(`.${type}-sales-input[data-field="losses"]`).value);
+
+            const results = calculateProfits(currentExpenses, sales, costOfGoodsSold, losses);
+            displayProfitResults(type, results);
+
+            const plan = {
+                id: Date.now(),
+                type: type,
+                timestamp: new Date().toLocaleString('ar-EG'),
+                storeName: currentExpenses.storeName,
+                expenses: currentExpenses,
+                sales: sales,
+                costOfGoodsSold: costOfGoodsSold,
+                losses: losses,
+                results: results,
+            };
+
+            allPlans.unshift(plan);
+            savePlans();
+            renderPlansList();
+            showMessage('تم حساب الأرباح بنجاح!', 'success');
+        }
+
+        // ============================================================================
+        // DISPLAY RESULTS
+        // ============================================================================
+
+        function displayUniversityResults(results) {
+            const surplus = results.totalSavings - results.totalCost;
+            const html = `
+                <div class="results-grid">
+                    <div class="result-box" style="background: #fee2e2;">
+                        <p class="result-label" style="color: #991b1b;">إجمالي التكاليف</p>
+                        <p class="result-value" style="color: #991b1b;">${results.totalCost.toLocaleString()} ج.م</p>
+                    </div>
+                    <div class="result-box" style="background: #d1fae5;">
+                        <p class="result-label" style="color: #065f46;">إجمالي المدخرات</p>
+                        <p class="result-value" style="color: #065f46;">${results.totalSavings.toLocaleString()} ج.م</p>
+                    </div>
+                    <div class="result-box" style="background: ${surplus >= 0 ? '#d1fae5' : '#fee2e2'};">
+                        <p class="result-label" style="color: ${surplus >= 0 ? '#065f46' : '#991b1b'};">الفائض/العجز</p>
+                        <p class="result-value" style="color: ${surplus >= 0 ? '#065f46' : '#991b1b'};">${surplus.toLocaleString()} ج.م</p>
+                    </div>
+                    <div class="result-box" style="background: #dbeafe;">
+                        <p class="result-label" style="color: #1e40af;">نسبة التغطية</p>
+                        <p class="result-value" style="color: #1e40af;">${Math.round((results.totalSavings / results.totalCost) * 100)}%</p>
+                    </div>
+                </div>
+                <button class="btn-primary" onclick="savePlan()" style="width: 100%; padding: 12px;">💾 حفظ الخطة</button>
+            `;
+            document.getElementById('educationResults').innerHTML = html;
+        }
+
+        function displayStudentResults(results) {
+            const html = `
+                <div class="results-grid">
+                    <div class="result-box" style="background: #dbeafe;">
+                        <p class="result-label" style="color: #1e40af;">🏫 رسوم المدرسة</p>
+                        <p class="result-value" style="color: #1e40af;">${results.schoolFees.toLocaleString()} ج.م</p>
+                    </div>
+                    <div class="result-box" style="background: #ede9fe;">
+                        <p class="result-label" style="color: #6d28d9;">📚 الكتب والأدوات</p>
+                        <p class="result-value" style="color: #6d28d9;">${results.books.toLocaleString()} ج.م</p>
+                    </div>
+                    <div class="result-box" style="background: #fef3c7;">
+                        <p class="result-label" style="color: #92400e;">👨‍🏫 الدروس الخصوصية</p>
+                        <p class="result-value" style="color: #92400e;">${results.tuition.toLocaleString()} ج.م</p>
+                    </div>
+                    <div class="result-box" style="background: #fee2e2;">
+                        <p class="result-label" style="color: #991b1b;">🚌 النقل والمصاريف</p>
+                        <p class="result-value" style="color: #991b1b;">${results.transport.toLocaleString()} ج.م</p>
+                    </div>
+                    <div class="result-box" style="background: #d1fae5;">
+                        <p class="result-label" style="color: #065f46;">🎉 الأنشطة والرحلات</p>
+                        <p class="result-value" style="color: #065f46;">${results.activities.toLocaleString()} ج.م</p>
+                    </div>
+                    <div class="result-box" style="background: linear-gradient(135deg, #dbeafe, #d1fae5);">
+                        <p class="result-label" style="color: #1e40af;">💰 الإجمالي السنوي</p>
+                        <p class="result-value" style="color: #1e40af;">${results.total.toLocaleString()} ج.م</p>
+                    </div>
+                </div>
+                <button class="btn-primary" onclick="savePlan()" style="width: 100%; padding: 12px;">💾 حفظ الخطة</button>
+            `;
+            document.getElementById('educationResults').innerHTML = html;
+        }
+
+        function displayProfitResults(type, results) {
+            const resultSelector = type === 'supermarket' ? '#supermarketResults' : '#storesResults';
+            
+            const statusColor = results.netProfit >= 0 ? '#065f46' : '#991b1b';
+            const statusBg = results.netProfit >= 0 ? '#d1fae5' : '#fee2e2';
+
+            const html = `
+                <div class="results-grid">
+                    <div class="result-box" style="background: #dbeafe;">
+                        <p class="result-label" style="color: #1e40af;">💵 المبيعات</p>
+                        <p class="result-value" style="color: #1e40af;">${results.sales.toLocaleString()} ج.م</p>
+                    </div>
+                    <div class="result-box" style="background: #fee2e2;">
+                        <p class="result-label" style="color: #991b1b;">📦 تكلفة البضاعة</p>
+                        <p class="result-value" style="color: #991b1b;">${results.costOfGoods.toLocaleString()} ج.م</p>
+                    </div>
+                    <div class="result-box" style="background: #fecaca;">
+                        <p class="result-label" style="color: #7f1d1d;">⚠️ الخسائر</p>
+                        <p class="result-value" style="color: #7f1d1d;">${results.losses.toLocaleString()} ج.م</p>
+                    </div>
+                    <div class="result-box" style="background: #fef3c7;">
+                        <p class="result-label" style="color: #92400e;">📊 المصاريف</p>
+                        <p class="result-value" style="color: #92400e;">${results.totalExpenses.toLocaleString()} ج.م</p>
+                    </div>
+                    <div class="result-box" style="background: #d1fae5;">
+                        <p class="result-label" style="color: #065f46;">📈 الربح الإجمالي</p>
+                        <p class="result-value" style="color: #065f46;">${results.grossProfit.toLocaleString()} ج.م</p>
+                    </div>
+                    <div class="result-box" style="background: ${statusBg};">
+                        <p class="result-label" style="color: ${statusColor};">💰 الربح الصافي</p>
+                        <p class="result-value" style="color: ${statusColor};">${results.netProfit.toLocaleString()} ج.م</p>
+                    </div>
+                    <div class="result-box" style="background: #ede9fe;">
+                        <p class="result-label" style="color: #6d28d9;">📊 نسبة الربح</p>
+                        <p class="result-value" style="color: #6d28d9;">${results.profitMargin}%</p>
+                    </div>
+                    <div class="result-box" style="background: #dbeafe;">
+                        <p class="result-label" style="color: #1e40af;">🎯 العائد</p>
+                        <p class="result-value" style="color: #1e40af;">${results.profitRatio}%</p>
+                    </div>
+                    <div class="result-box" style="background: #f3e8ff;">
+                        <p class="result-label" style="color: #6b21a8;">🔄 التعادل</p>
+                        <p class="result-value" style="color: #6b21a8;">${results.breakEven.toLocaleString()} ج.م</p>
+                    </div>
+                </div>
+                <div style="padding: 20px; background: linear-gradient(135deg, #f0fdf4, #ecfdf5); border-radius: 8px; border-right: 4px solid #10b981; margin-bottom: 20px;">
+                    <h3 style="color: #065f46; margin-bottom: 10px;">📋 ملخص الأداء</h3>
+                    <p style="color: #047857; margin-bottom: 8px;">✅ المبيعات الشهرية: <strong>${results.sales.toLocaleString()} ج.م</strong></p>
+                    <p style="color: #047857; margin-bottom: 8px;">✅ الربح الصافي الشهري: <strong>${results.netProfit.toLocaleString()} ج.م</strong></p>
+                    <p style="color: #047857; margin-bottom: 8px;">✅ الربح السنوي المتوقع: <strong>${(results.netProfit * 12).toLocaleString()} ج.م</strong></p>
+                    <p style="color: #047857;">✅ هامش الربح: <strong>${results.profitMargin}%</strong></p>
+                </div>
+                <button class="btn-primary" onclick="savePlan()" style="width: 100%; padding: 12px;">💾 حفظ الخطة</button>
+            `;
+            
+            document.querySelector(resultSelector).innerHTML = html;
+        }
+
+        // ============================================================================
+        // STORAGE
+        // ============================================================================
+
+        function savePlan() {
+            savePlans();
+            renderPlansList();
+            showMessage('تم حفظ الخطة بنجاح!', 'success');
+        }
+
+        function savePlans() {
+            localStorage.setItem('allPlans', JSON.stringify(allPlans));
+        }
+
+        function loadPlans() {
+            const saved = localStorage.getItem('allPlans');
+            allPlans = saved ? JSON.parse(saved) : [];
+            renderPlansList();
+        }
+
+        function deletePlan(id) {
+            if (confirm('هل أنت متأكد من حذف هذه الخطة؟')) {
+                allPlans = allPlans.filter(p => p.id !== id);
+                savePlans();
+                renderPlansList();
+                showMessage('تم حذف الخطة', 'success');
+            }
+        }
+
+        // ============================================================================
+        // RENDERING
+        // ============================================================================
+
+        function renderPlansList() {
+            const container = document.getElementById('plansList');
+            
+            if (allPlans.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📁</div>
+                        <h3>لا توجد خطط محفوظة</h3>
+                        <p>أنشئ خطة جديدة لتبدأ</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const typeLabels = {
+                university: '🎓 جامعة',
+                students: '📚 طالب',
+                supermarket: '🛒 سوبر',
+                stores: '🏪 محل',
+            };
+
+            container.innerHTML = allPlans.map(plan => {
+                let title = plan.planName || plan.studentName || plan.storeName || 'خطة بدون عنوان';
+                let total = plan.results.total || plan.results.totalCost || plan.results.totalSavings || plan.results.netProfit || 0;
+
+                if (plan.type === 'supermarket' || plan.type === 'stores') {
+                    const profitStatus = plan.results.netProfit >= 0 ? 'success' : 'danger';
+                    const profitColor = plan.results.netProfit >= 0 ? '#065f46' : '#991b1b';
+
+                    return `
+                        <div class="plan-card">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+                                <h4>${title}</h4>
+                                <span class="badge badge-primary">${typeLabels[plan.type]}</span>
+                            </div>
+                            <p style="font-size: 12px; color: var(--text-light); margin-bottom: 12px;">${plan.timestamp}</p>
+                            <div class="plan-stats">
+                                <div class="stat">
+                                    <div class="stat-label">المبيعات</div>
+                                    <div class="stat-value">${plan.results.sales.toLocaleString()} ج.م</div>
+                                </div>
+                                <div class="stat">
+                                    <div class="stat-label">الربح الصافي</div>
+                                    <div class="stat-value ${profitStatus}" style="color: ${profitColor};">${plan.results.netProfit.toLocaleString()} ج.م</div>
+                                </div>
+                            </div>
+                            <div style="padding-top: 12px; border-top: 1px solid var(--border); margin-top: 12px; font-size: 13px; color: var(--text-light);">
+                                <p>📊 نسبة الربح: <strong>${plan.results.profitMargin}%</strong></p>
+                                <p>🎯 العائد: <strong>${plan.results.profitRatio}%</strong></p>
+                            </div>
+                            <div class="plan-actions">
+                                <button class="btn-danger btn-small" onclick="deletePlan(${plan.id})">🗑️ حذف</button>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    return `
+                        <div class="plan-card">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+                                <h4>${title}</h4>
+                                <span class="badge badge-primary">${typeLabels[plan.type]}</span>
+                            </div>
+                            <p style="font-size: 12px; color: var(--text-light); margin-bottom: 12px;">${plan.timestamp}</p>
+                            <div class="plan-stats">
+                                <div class="stat">
+                                    <div class="stat-label">الإجمالي</div>
+                                    <div class="stat-value">${total.toLocaleString()} ج.م</div>
+                                </div>
+                                <div class="stat">
+                                    <div class="stat-label">النوع</div>
+                                    <div class="stat-value" style="font-size: 14px;">${typeLabels[plan.type].split(' ')[1]}</div>
+                                </div>
+                            </div>
+                            <div class="plan-actions">
+                                <button class="btn-danger btn-small" onclick="deletePlan(${plan.id})">🗑️ حذف</button>
+                            </div>
+                        </div>
+                    `;
+                }
+            }).join('');
+        }
+
+        // ============================================================================
+        // UI HELPERS
+        // ============================================================================
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function switchInnerTab(tabGroup, tabName) {
+            document.querySelectorAll(`#${tabGroup}-expenses, #${tabGroup}-sales, #${tabGroup}-university, #${tabGroup}-students`).forEach(el => el.classList.remove('active'));
+            document.querySelectorAll(`.inner-tab-btn`).forEach(el => el.classList.remove('active'));
+            document.getElementById(`${tabGroup}-${tabName}`).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function showMessage(text, type) {
+            const message = document.createElement('div');
+            message.className = `message ${type} show`;
+            message.textContent = text;
+            document.body.insertBefore(message, document.body.firstChild);
+            
+            setTimeout(() => {
+                message.remove();
+            }, 3000);
+        }
+
+        // Auto-calculate staff salary
+        document.addEventListener('change', function(e) {
+            if (e.target.dataset.field === 'staffCount' || e.target.dataset.field === 'staffSalary') {
+                const form = e.target.closest('form');
+                if (form) {
+                    const staffCount = form.querySelector('[data-field="staffCount"]');
+                    const staffSalary = form.querySelector('[data-field="staffSalary"]');
+                    const staffTotal = form.querySelector('[data-field="staff"]');
+                    
+                    if (staffCount && staffSalary && staffTotal) {
+                        staffTotal.value = parseInt(staffCount.value) * parseInt(staffSalary.value);
+                    }
+                }
+            }
+        });
+
+        // ============================================================================
+        // INITIALIZATION
+        // ============================================================================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadPlans();
+        });
+    </script>
+</body>
+</html>
